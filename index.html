@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CYBER CAFE // 2004</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --xp-blue: #1267d8;
+      --xp-light: #6eb6ff;
+      --crt-green: #9cff57;
+      --cream: #f1e5c8;
+      --dark: #07111c;
+      --glass: rgba(10, 24, 40, .68);
+      --border: rgba(145, 207, 255, .28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--cream);
+      font-family: "Space Mono", monospace;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(37, 115, 207, .28), transparent 35%),
+        linear-gradient(135deg, #02070d 0%, #0a1b2c 45%, #03070b 100%);
+    }
+
+    /* CRT scanlines */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      opacity: .11;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(255,255,255,.12) 4px
+      );
+    }
+
+    /* Noise */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      pointer-events: none;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .page {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(80,160,255,.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80,160,255,.2) 1px, transparent 1px);
+      background-size: 50px 50px;
+      mask-image: linear-gradient(to bottom, black, transparent 80%);
+    }
+
+    header {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 70px 25px 190px;
+      position: relative;
+    }
+
+    .hero {
+      width: min(1150px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      color: var(--crt-green);
+      font-size: 12px;
+      letter-spacing: 4px;
+      margin-bottom: 25px;
+      text-shadow: 0 0 12px rgba(156,255,87,.6);
+    }
+
+    h1 {
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(38px, 7vw, 92px);
+      line-height: 1.05;
+      letter-spacing: -5px;
+      text-shadow:
+        5px 5px 0 #083d82,
+        0 0 35px rgba(52,150,255,.45);
+    }
+
+    h1 span {
+      color: var(--xp-light);
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin-top: 28px;
+      line-height: 1.8;
+      font-size: 14px;
+      color: #b8cee1;
+    }
+
+    .xp-tag {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 28px;
+      padding: 9px 13px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: rgba(10, 35, 60, .55);
+      font-size: 11px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--crt-green);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--crt-green);
+      animation: blink 1.2s infinite;
+    }
+
+    /* Monitor */
+    .monitor-wrap {
+      position: relative;
+      transform: perspective(900px) rotateY(-5deg) rotateX(2deg);
+    }
+
+    .monitor {
+      padding: 20px;
+      border-radius: 20px 20px 13px 13px;
+      background: linear-gradient(145deg, #aeb0a9, #555a58);
+      box-shadow:
+        20px 30px 60px rgba(0,0,0,.65),
+        inset 3px 3px 7px rgba(255,255,255,.35);
+    }
+
+    .screen {
+      height: 340px;
+      border-radius: 18px;
+      border: 15px solid #222826;
+      background:
+        radial-gradient(circle at center, rgba(55,130,90,.15), transparent 60%),
+        #06130b;
+      overflow: hidden;
+      position: relative;
+      box-shadow:
+        inset 0 0 40px #000,
+        0 0 20px rgba(87,255,125,.15);
+    }
+
+    .screen-content {
+      padding: 24px;
+      color: #8cff9a;
+      font-size: 12px;
+      line-height: 2;
+      text-shadow: 0 0 8px #43ff6b;
+    }
+
+    .terminal-title {
+      color: white;
+      border-bottom: 1px solid #357b45;
+      padding-bottom: 8px;
+      margin-bottom: 15px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #8cff9a;
+      animation: blink .7s infinite;
+    }
+
+    .monitor-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .monitor-buttons i {
+      width: 10px;
+      height: 10px;
+      background: #222;
+      border-radius: 50%;
+    }
+
+    .stand {
+      width: 110px;
+      height: 45px;
+      margin: auto;
+      background: #555a58;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .base {
+      width: 180px;
+      height: 18px;
+      margin: auto;
+      background: #555a58;
+      border-radius: 50%;
+    }
+
+    .sticker {
+      position: absolute;
+      right: -15px;
+      top: -25px;
+      transform: rotate(8deg);
+      padding: 13px;
+      background: #ffe34c;
+      color: #111;
+      font-weight: bold;
+      font-size: 11px;
+      box-shadow: 5px 7px 0 rgba(0,0,0,.3);
+    }
+
+    /* Floating objects */
+    .float {
+      position: absolute;
+      opacity: .5;
+      font-size: 13px;
+      color: #76baff;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .f1 { top: 13%; left: 5%; }
+    .f2 { top: 30%; right: 5%; animation-delay: 1s; }
+    .f3 { bottom: 23%; left: 12%; animation-delay: 2s; }
+    .f4 { bottom: 18%; right: 12%; animation-delay: 3s; }
+
+    /* Memory section */
+    .memories {
+      width: min(1100px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 20px 0 280px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: var(--crt-green);
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .memory {
+      min-height: 170px;
+      padding: 25px;
+      border: 1px solid var(--border);
+      background: linear-gradient(
+        135deg,
+        rgba(24,58,91,.62),
+        rgba(6,18,30,.72)
+      );
+      backdrop-filter: blur(14px);
+      border-radius: 12px;
+      transition: .35s ease;
+    }
+
+    .memory:hover {
+      transform: translateY(-8px) rotate(-.5deg);
+      border-color: rgba(110,182,255,.65);
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+
+    .memory-icon {
+      font-size: 30px;
+      margin-bottom: 20px;
+    }
+
+    .memory h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: white;
+    }
+
+    .memory p {
+      color: #8da8bf;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    /* Quotes */
+    .quote-area {
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px 300px;
+    }
+
+    .quote {
+      max-width: 800px;
+      font-family: "Press Start 2P", monospace;
+      font-size: clamp(17px, 3vw, 28px);
+      line-height: 1.8;
+      color: #d7edff;
+      text-shadow: 0 0 20px rgba(80,170,255,.3);
+      transition: opacity .5s, transform .5s;
+    }
+
+    .quote.fade {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* Music player */
+    .player {
+      position: fixed;
+      z-index: 90;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(950px, calc(100% - 24px));
+      padding: 13px 18px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: center;
+      border: 1px solid rgba(132,201,255,.3);
+      background: rgba(5,18,30,.78);
+      backdrop-filter: blur(22px);
+      border-radius: 15px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+
+    .player-buttons {
+      display: flex;
+      gap: 7px;
+    }
+
+    button {
+      border: 0;
+      color: white;
+      background: rgba(255,255,255,.08);
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: .2s;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: rgba(75,160,255,.3);
+      transform: translateY(-2px);
+    }
+
+    .play {
+      background: var(--xp-blue);
+      box-shadow: 0 0 20px rgba(18,103,216,.45);
+    }
+
+    .track-info {
+      min-width: 0;
+    }
+
+    .track-name {
+      font-size: 12px;
+      color: white;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-status {
+      color: var(--crt-green);
+      font-size: 9px;
+      margin-top: 5px;
+    }
+
+    .progress {
+      position: relative;
+      height: 3px;
+      margin-top: 9px;
+      border-radius: 4px;
+      background: rgba(255,255,255,.15);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--xp-light);
+      box-shadow: 0 0 8px var(--xp-light);
+    }
+
+    .time {
+      font-size: 9px;
+      color: #8fa9bd;
+    }
+
+    #youtube-player {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      left: -10px;
+      bottom: -10px;
+      opacity: .01;
+      pointer-events: none;
+    }
+
+    .click-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      background: rgba(110,182,255,.12);
+      opacity: 0;
+    }
+
+    .click-flash.active {
+      animation: flash .35s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px 170px;
+      color: #536b7e;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: .2; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    @keyframes flash {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 50px;
+      }
+
+      .monitor-wrap {
+        max-width: 520px;
+        width: 100%;
+        margin: auto;
+      }
+
+      .memory-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .screen {
+        height: 280px;
+      }
+
+      .player {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .player-buttons {
+        justify-content: center;
+      }
+
+      .time {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        letter-spacing: -3px;
+        font-size: 36px;
+      }
+
+      .subtitle {
+        font-size: 11px;
+      }
+
+      .screen {
+        height: 230px;
+      }
+
+      .screen-content {
+        font-size: 9px;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="grid"></div>
+    <div class="click-flash" id="flash"></div>
+
+    <div class="float f1">C:\WINDOWS&gt;_</div>
+    <div class="float f2">♥ Yahoo! Messenger</div>
+    <div class="float f3">[ LAN CONNECTED ]</div>
+    <div class="float f4">₹20 / HOUR</div>
+
+    <header>
+      <div class="hero">
+
+        <div>
+          <div class="eyebrow">EST. 2000 — BEFORE EVERYTHING WAS AN APP</div>
+
+          <h1>
+            CYBER<br>
+            <span>CAFE</span>
+          </h1>
+
+          <p class="subtitle">
+            One monitor. One keyboard. One hour of internet.
+            A tiny blue room where Orkut scraps, Yahoo Messenger,
+            Counter-Strike, MP3 downloads and "bhai, thoda time aur"
+            became part of growing up.
+          </p>
+
+          <div class="xp-tag">
+            <span class="dot"></span>
+            INTERNET CONNECTION: CONNECTED
+          </div>
+        </div>
+
+        <div class="monitor-wrap">
+          <div class="sticker">₹20 / HOUR<br>NO FOOD<br>NO DRINKS</div>
+
+          <div class="monitor">
+            <div class="screen">
+              <div class="screen-content">
+                <div class="terminal-title">
+                  CYBER CAFE TERMINAL v2.004
+                </div>
+
+                <div>&gt; INITIALIZING INTERNET...</div>
+                <div>&gt; MODEM CONNECTED</div>
+                <div>&gt; IP: 192.168.0.24</div>
+                <div>&gt; MSN: ONLINE</div>
+                <div>&gt; ORKUT: ONLINE</div>
+                <div>&gt; CS 1.6: READY</div>
+                <br>
+                <div>&gt; STATUS: <b>CHILLING</b> <span class="cursor"></span></div>
+              </div>
+            </div>
+
+            <div class="monitor-buttons">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+          </div>
+
+          <div class="stand"></div>
+          <div class="base"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="memories">
+        <div class="section-label">// THINGS WE REMEMBER</div>
+
+        <div class="memory-grid">
+          <article class="memory">
+            <div class="memory-icon">💬</div>
+            <h3>Yahoo! Messenger</h3>
+            <p>
+              "brb", "asl?", invisible mode and that legendary
+              notification sound when someone came online.
+            </p>
+          </article>
+
+          <article class="memory">
+            <div class="memory-icon">🎮</div>
+            <h3>Counter-Strike 1.6</h3>
+            <p>
+              LAN battles, headphones, Dust II and the guy
+              shouting "camp mat kar!"
+            </p>
+          </article>
+
+          <article class="memory">
+            <div class="memory-icon">🌐</div>
+            <h3>Orkut Era</h3>
+            <p>
+              Scraps, testimonials, communities and checking
+              someone's profile approximately 47 times.
+            </p>
+          </article>
+
+          <article class="memory">
+            <div class="memory-icon">📀</div>
+            <h3>MP3 Folder</h3>
+            <p>
+              Downloading one song felt like an achievement.
+              Rename it properly. Don't forget the album art.
+            </p>
+          </article>
+
+          <article class="memory">
+            <div class="memory-icon">⌨️</div>
+            <h3>The Keyboard</h3>
+            <p>
+              Loud mechanical clicks, dusty keys and that
+              suspiciously sticky spacebar.
+            </p>
+          </article>
+
+          <article class="memory">
+            <div class="memory-icon">🖥️</div>
+            <h3>Windows XP</h3>
+            <p>
+              Bliss wallpaper. Start menu. Internet Explorer.
+              And somehow this was enough.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="quote-area">
+        <div class="quote" id="quote">
+          "Bhai, ek hour aur kar na… paise baad mein deta hoon."
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MADE FOR THE GENERATION THAT HEARD THE MODEM CONNECT.
+    </footer>
+
+    <!-- Replace PLAYLIST_URL below with your YouTube playlist URL -->
+    <div id="youtube-player"></div>
+
+    <div class="player">
+      <div class="player-buttons">
+        <button id="prev" title="Previous">◀</button>
+        <button id="play" class="play" title="Play/Pause">▶</button>
+        <button id="next" title="Next">▶</button>
+      </div>
+
+      <div class="track-info">
+        <div class="track-name" id="track-name">
+          CYBER CAFE MIX // INSERT PLAYLIST
+        </div>
+
+        <div class="track-status" id="track-status">
+          ● READY
+        </div>
+
+        <div class="progress">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="time" id="time">00:00 / 00:00</div>
+    </div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    /*
+      ============================================================
+      YOUTUBE PLAYLIST
+      ============================================================
+
+      Paste your YouTube playlist URL here.
+
+      Example:
+      https://www.youtube.com/playlist?list=YOUR_PLAYLIST_ID
+
+      The code automatically extracts the playlist ID.
+    */
+
+    const PLAYLIST_URL =
+      "https://www.youtube.com/playlist?list=PASTE_YOUR_PLAYLIST_ID_HERE";
+
+    let player;
+    let isReady = false;
+    let playing = false;
+
+    function getPlaylistId(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.searchParams.get("list");
+      } catch {
+        return null;
+      }
+    }
+
+    const playlistId = getPlaylistId(PLAYLIST_URL);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("youtube-player", {
+        height: "1",
+        width: "1",
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          disablekb: 1,
+          modestbranding: 1,
+          rel: 0,
+          listType: "playlist",
+          list: playlistId || ""
+        },
+
+        events: {
+          onReady: onPlayerReady,
+          onStateChange: onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady() {
+      isReady = true;
+
+      if (!playlistId) {
+        document.getElementById("track-name").textContent =
+          "PASTE YOUR YOUTUBE PLAYLIST URL";
+        document.getElementById("track-status").textContent =
+          "● PLAYLIST NOT CONFIGURED";
+        return;
+      }
+
+      document.getElementById("track-status").textContent =
+        "● PLAYLIST LOADED";
+    }
+
+    function onPlayerStateChange(event) {
+      if (event.data === YT.PlayerState.PLAYING) {
+        playing = true;
+        document.getElementById("play").textContent = "Ⅱ";
+        document.getElementById("track-status").textContent = "● PLAYING";
+
+        updateTrackName();
+      }
+
+      if (event.data === YT.PlayerState.PAUSED) {
+        playing = false;
+        document.getElementById("play").textContent = "▶";
+        document.getElementById("track-status").textContent = "● PAUSED";
+      }
+
+      if (event.data === YT.PlayerState.ENDED) {
+        playing = false;
+        document.getElementById("play").textContent = "▶";
+      }
+    }
+
+    function updateTrackName() {
+      if (!player || !player.getVideoData) return;
+
+      const data = player.getVideoData();
+      if (data && data.title) {
+        document.getElementById("track-name").textContent = data.title;
+      }
+    }
+
+    document.getElementById("play").addEventListener("click", () => {
+      if (!isReady || !playlistId) return;
+
+      if (playing) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+
+      cafeClick();
+    });
+
+    document.getElementById("prev").addEventListener("click", () => {
+      if (!isReady || !playlistId) return;
+      player.previousVideo();
+      cafeClick();
+    });
+
+    document.getElementById("next").addEventListener("click", () => {
+      if (!isReady || !playlistId) return;
+      player.nextVideo();
+      cafeClick();
+    });
+
+    /*
+      Nostalgic keyboard interaction:
+      Press CTRL + ALT + C or type "cyber".
+    */
+
+    let typed = "";
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.ctrlKey &&
+        event.altKey &&
+        event.key.toLowerCase() === "c"
+      ) {
+        event.preventDefault();
+        cafeClick();
+      }
+
+      typed += event.key.toLowerCase();
+
+      if (typed.length > 10) {
+        typed = typed.slice(-10);
+      }
+
+      if (typed.includes("cyber")) {
+        cafeClick();
+        typed = "";
+      }
+    });
+
+    function cafeClick() {
+      const flash = document.getElementById("flash");
+
+      flash.classList.remove("active");
+      void flash.offsetWidth;
+      flash.classList.add("active");
+
+      /*
+        Small synthetic "keyboard click
